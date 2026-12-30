@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/sedanurpeker/city-happiness-analysis/actions/workflows/ci.yml/badge.svg)](https://github.com/sedanurpeker/city-happiness-analysis/actions/workflows/ci.yml)
 
-A computer vision project that estimates facial emotions in city videos, tracks people across frames and ranks 21 Turkish cities with Grey Relational Analysis (GRA).
+My computer engineering graduation project. It estimates facial emotions in city videos, tracks people across frames and ranks 21 Turkish cities with Grey Relational Analysis (GRA).
 
 **[Live demo](https://sedanurpeker.github.io/city-happiness-analysis/)** (static version with the exported results, in Turkish)
 
