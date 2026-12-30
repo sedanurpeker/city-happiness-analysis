@@ -1,0 +1,39 @@
+# --- Web Framework ---
+Flask==3.0.3
+Werkzeug==3.0.3
+Jinja2==3.1.4
+
+# --- ORM & Database ---
+SQLAlchemy==2.0.36
+greenlet==3.1.1
+pyodbc==5.2.0
+
+# --- Environment Variables ---
+python-dotenv==1.0.1
+
+# --- Data Analysis & Utilities ---
+pandas==2.2.3
+numpy==1.26.4
+tqdm==4.66.5
+
+# --- Visualization ---
+plotly==5.24.1
+
+# --- Deep Learning / Face & Emotion Recognition ---
+tensorflow==2.20.0
+tf-keras==2.20.1
+deepface==0.0.93
+
+# --- Image / Video Processing ---
+opencv-python==4.10.0.84
+Pillow==10.4.0
+
+# --- Misc Tools ---
+scipy==1.13.1
+matplotlib==3.9.2
+requests==2.32.3
+
+# --- Video Conversion / Webcam Emotion Model ---
+imageio-ffmpeg==0.6.0
+hsemotion-onnx==0.3.1
+onnxruntime

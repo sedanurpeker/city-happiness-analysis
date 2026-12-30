@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+  .result-hero {
+  max-width: 820px;
+  margin: 0 auto 32px;
+  text-align: center;
+}
+
+.result-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  margin-bottom: 14px;
+  letter-spacing: 0.2px;
+}
+
+.success-badge {
+  background: #ecfdf5;
+  color: #0f766e;
+  border: 1px solid #a7f3d0;
+}
+
+.error-badge {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.error-title {
+  color: #b91c1c !important;
+}
+</style>
+
+
+<section class="page-hero result-hero">
+  {% if success %}
+
+    <h2 class="hero-title">
+      Video analiz sonucu hazır
+    </h2>
+
+    <p class="hero-subtitle">
+      {{ message }}
+    </p>
+  {% else %}
+    <div class="result-badge error-badge">Analiz tamamlanamadı</div>
+
+    <h2 class="hero-title error-title">
+      Video analiz sonucu oluşturulamadı
+    </h2>
+
+    <p class="hero-subtitle">
+      {{ message }}
+    </p>
+  {% endif %}
+</section>
+
+<div class="glass-card mb-4">
+  <div class="p-4 text-center">
+    {% if success and is_city_mode %}
+      <div class="alert alert-success rounded-4">
+        <strong>{{ city }}</strong> için analiz yapıldı ve sonuç şehir bazlı GRA sıralamasına dahil edildi.
+      </div>
+    {% elif success %}
+      <div class="soft-alert p-3">
+        Video genel duygu analizi olarak işlendi. Şehir adı girilmediği için GRA şehir sıralamasına eklenmedi.
+      </div>
+    {% endif %}
+
+    <div class="d-flex justify-content-center gap-3 flex-wrap mt-4">
+      <a href="/upload" class="btn btn-success px-4">Yeni Video Yükle</a>
+      <a href="/" class="btn btn-secondary px-4">Ana Sayfaya Dön</a>
+
+      {% if is_city_mode %}
+        <a href="/ranking" class="btn btn-primary px-4">Sıralamaya Git</a>
+        <a href="/city/{{ city }}" class="btn btn-outline-success px-4">Şehir Detayını Gör</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    {% if annotated_video_url %}
+    <div class="glass-card">
+      <div class="p-4">
+        <h5 class="fw-bold mb-3">Etiketlenmiş Analiz Videosu</h5>
+
+        <div class="soft-alert p-3 mb-3">
+          Tarayıcı videoyu oynatamazsa aşağıdaki butondan indirip bilgisayarda açabilirsiniz.
+        </div>
+
+        <video controls class="video-frame">
+          <source src="{{ annotated_video_url }}" type="video/mp4">
+          Tarayıcınız video oynatmayı desteklemiyor.
+        </video>
+
+        <a href="{{ annotated_video_url }}" class="btn btn-primary mt-3" download>
+          Etiketlenmiş Videoyu İndir
+        </a>
+      </div>
+    </div>
+    {% elif original_video_url %}
+    <div class="glass-card">
+      <div class="p-4">
+        <h5 class="fw-bold mb-3">Orijinal Yüklenen Video</h5>
+        <p class="text-muted">
+          Etiketlenmiş analiz videosu bulunamadı. Orijinal video gösteriliyor.
+        </p>
+
+        <video controls class="video-frame">
+          <source src="{{ original_video_url }}">
+          Tarayıcınız video oynatmayı desteklemiyor.
+        </video>
+
+        <a href="{{ original_video_url }}" class="btn btn-secondary mt-3" download>
+          Orijinal Videoyu İndir
+        </a>
+      </div>
+    </div>
+    {% else %}
+    <div class="alert alert-warning rounded-4">
+      Video önizlemesi bulunamadı.
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-5">
+    <div class="glass-card h-100">
+      <div class="p-4">
+        <h5 class="fw-bold mb-3">📌 Sonuç Özeti</h5>
+
+        <div class="mb-3">
+          <span class="feature-chip">Durum: {{ "Başarılı" if success else "Başarısız" }}</span>
+          <span class="feature-chip">Mod: {{ "Şehir Bazlı" if is_city_mode else "Genel Analiz" }}</span>
+        </div>
+
+        {% if city %}
+          <p class="mb-2"><strong>Şehir:</strong> {{ city }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if stdout or stderr %}
+<div class="glass-card mt-4 mb-5">
+  <div class="p-4">
+    <h5 class="fw-bold mb-3">Terminal Çıktısı</h5>
+
+    {% if stdout %}
+      <h6 class="text-success">STDOUT</h6>
+      <pre class="terminal-box">{{ stdout }}</pre>
+    {% endif %}
+
+    {% if stderr %}
+      <h6 class="text-danger mt-3">STDERR</h6>
+      <pre class="terminal-box">{{ stderr }}</pre>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

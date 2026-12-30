@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="glass-card realtime-card">
+  <div class="p-4 p-md-5 text-center">
+    {% if success %}
+      <div class="realtime-icon">🎥</div>
+      <h3 class="fw-bold">Realtime Duygu Analizi</h3>
+      <p class="text-muted mt-3">
+        Kamera penceresi bilgisayarda ayrı bir OpenCV ekranı olarak açılacaktır.
+      </p>
+
+      <div class="row g-3 mt-4 text-start">
+        <div class="col-md-4">
+          <div class="soft-alert p-3 h-100">
+            <strong>1. Kalibrasyon</strong><br>
+            Önce nötr yüzle kameraya düz bak.
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="soft-alert p-3 h-100">
+            <strong>2. Test</strong><br>
+            Gülümseme, kızgın ve nötr ifadeleri dene.
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="soft-alert p-3 h-100">
+            <strong>3. Çıkış</strong><br>
+            Kamera penceresinde <strong>Q</strong> tuşuna bas.
+          </div>
+        </div>
+      </div>
+
+      <a href="/" class="btn btn-secondary mt-4 px-4">Ana Sayfaya Dön</a>
+    {% else %}
+      <div class="realtime-icon">⚠️</div>
+      <h3 class="text-danger fw-bold">Realtime Başlatılamadı</h3>
+      <p class="text-muted">{{ error }}</p>
+      <a href="/" class="btn btn-secondary mt-4 px-4">Ana Sayfaya Dön</a>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

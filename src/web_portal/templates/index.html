@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="page-hero">
+  <h2 class="hero-title">Şehir Bazlı Mutluluk ve Duygu Analizi</h2>
+  <p class="hero-subtitle">
+    Video analizlerinden elde edilen kişi bazlı duygu sonuçları GRA yöntemiyle değerlendirilir
+    ve şehirlerin mutluluk uyum skorları görselleştirilir.
+  </p>
+</section>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-4">
+    <div class="glass-card p-4 text-center h-100">
+      <div class="display-6">📍</div>
+      <h5 class="fw-bold mt-2">Analiz Edilen Şehir Sayısı</h5>
+      <div class="fs-3 fw-bold text-success">{{ cities|length }}</div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="glass-card p-4 text-center h-100">
+      <div class="display-6">🏆</div>
+      <h5 class="fw-bold mt-2">En Yüksek GRA</h5>
+      {% if top_cities %}
+        <div class="fs-5 fw-bold">{{ top_cities[0].city }}</div>
+        <div class="text-muted">{{ "%.3f"|format(top_cities[0].grade) }}</div>
+      {% else %}
+        <div class="text-muted">Henüz veri yok</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="glass-card p-4 text-center h-100">
+      <div class="display-6">👥</div>
+      <h5 class="fw-bold mt-2">Toplam Analiz Edilen Kişi Sayısı</h5>
+      <div class="fs-3 fw-bold text-success">
+      {{ cities | sum(attribute='unique_people') if cities else 0 }}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="glass-card mb-4">
+  <div class="p-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+      <div>
+        <h5 class="fw-bold mb-1">Harita Üzerinde Mutluluk Dağılımı</h5>
+      </div>
+      <a href="/ranking" class="btn btn-outline-success">Sıralamayı Gör</a>
+      <a href="/academic-report" class="btn btn-success">📄 Akademik Raporu İndir</a>
+    </div>
+
+    <div id="trMap" style="height: 520px; width: 100%; border-radius: 18px;"></div>
+  </div>
+</div>
+
+<script id="map-data" type="application/json">
+  {{ (map_data or []) | tojson }}
+</script>
+
+<script>
+  const mapData = JSON.parse(document.getElementById("map-data").textContent || "[]");
+
+  function getColor(score) {
+    if (score >= 0.80) return "#14532d";
+    if (score >= 0.65) return "#166534";
+    if (score >= 0.50) return "#16a34a";
+    if (score >= 0.35) return "#86efac";
+    if (score > 0) return "#bbf7d0";
+    return "#e5e7eb";
+  }
+
+  const map = L.map("trMap", { scrollWheelZoom: false }).setView([39.0, 35.0], 6);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 10,
+    attribution: "&copy; OpenStreetMap"
+  }).addTo(map);
+
+  if (Array.isArray(mapData) && mapData.length > 0) {
+    const bounds = [];
+
+    mapData.forEach(x => {
+      if (typeof x.lat !== "number" || typeof x.lon !== "number") return;
+
+      bounds.push([x.lat, x.lon]);
+
+      L.circleMarker([x.lat, x.lon], {
+        radius: 8,
+        color: "#0f172a",
+        weight: 1,
+        fillColor: getColor(Number(x.score || 0)),
+        fillOpacity: 0.92
+      })
+      .addTo(map)
+      .bindPopup(
+        `<strong>${x.city}</strong><br/>
+         🏅 GRA: ${Number(x.score || 0).toFixed(3)}<br/>
+         <a href="/city/${encodeURIComponent(x.city)}">Detayları Gör</a>`
+      );
+    });
+
+    if (bounds.length > 0) {
+      map.fitBounds(bounds, { padding: [24, 24] });
+    }
+  }
+</script>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 mt-5">
+  <div>
+    <h3 class="fw-bold mb-1">Şehir Analiz Kartları</h3>
+  </div>
+  <a href="/upload" class="btn btn-success">Yeni Video Analiz Et</a>
+</div>
+
+<div class="row g-4">
+  {% for city in cities %}
+  <div class="col-lg-4 col-md-6">
+    <div class="glass-card hover-lift h-100">
+      <div class="p-4">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div>
+            <h5 class="fw-bold text-uppercase mb-1">{{ city.city }}</h5>
+          </div>
+          <span class="badge bg-success rounded-pill">
+            GRA {{ "%.3f"|format(city.gra_score or 0) }}
+          </span>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-box">
+            <strong>😊 Mutlu</strong>
+            <span>{{ "%.1f"|format(city.happy * 100) }}%</span>
+          </div>
+
+          <div class="info-box">
+            <strong>😢 Üzgün</strong>
+            <span>{{ "%.1f"|format(city.sad * 100) }}%</span>
+          </div>
+
+          <div class="info-box">
+            <strong>😠 Kızgın</strong>
+            <span>{{ "%.1f"|format(city.angry * 100) }}%</span>
+          </div>
+
+          <div class="info-box">
+            <strong>😐 Nötr</strong>
+            <span>{{ "%.1f"|format(city.neutral * 100) }}%</span>
+          </div>
+
+          <div class="info-box">
+            <strong>👤 Kişi</strong>
+            <span>{{ city.unique_people or 0 }}</span>
+          </div>
+
+          <div class="info-box">
+            <strong>🏅 GRA</strong>
+            <span>{{ "%.3f"|format(city.gra_score or 0) }}</span>
+          </div>
+        </div>
+
+        <a href="/city/{{ city.city }}" class="btn btn-success w-100 mt-4">
+          Detayları Gör
+        </a>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12">
+    <div class="glass-card p-5 text-center">
+      <h5 class="fw-bold">Henüz şehir verisi bulunamadı</h5>
+      <p class="text-muted">
+        İlk sonucu oluşturmak için video yükleme sayfasından analiz başlatabilirsin.
+      </p>
+      <a href="/upload" class="btn btn-success">Video Yükle</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

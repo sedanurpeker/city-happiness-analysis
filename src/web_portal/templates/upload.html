@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="page-hero">
+  <h2 class="hero-title">Video Yükle ve Duygu Atmosferini Analiz Et</h2>
+  <p class="hero-subtitle">
+    İstersen herhangi bir ortam videosunu genel analiz olarak işleyebilir,
+    istersen şehir adı girerek sonucu GRA tabanlı şehir mutluluk sıralamasına dahil edebilirsin.
+  </p>
+</section>
+
+<div class="row g-4 align-items-stretch justify-content-center">
+  <div class="col-lg-5">
+    <div class="info-panel">
+      <h4>Analiz Akışı</h4>
+      <p>
+        Sistem yüklenen videoyu karelere ayırır, yüzleri tespit eder,
+        duygu skorlarını hesaplar ve kişi bazlı sonuç üretir.
+      </p>
+
+      <ul class="step-list">
+        <li><span class="step-number">1</span><span>Video dosyasını seç.</span></li>
+        <li><span class="step-number">2</span><span>İstersen şehir adını gir.</span></li>
+        <li><span class="step-number">3</span><span>Analizi başlat ve sonucu görüntüle.</span></li>
+      </ul>
+
+      <div class="mt-4">
+        <span class="feature-chip">👥 Kişi takibi</span>
+        <span class="feature-chip">😊 Duygu analizi</span>
+        <span class="feature-chip">📊 GRA uyumu</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="glass-card">
+      <div class="p-4 p-md-5">
+        <h4 class="fw-bold mb-3">Analiz Bilgileri</h4>
+
+        <form method="POST" enctype="multipart/form-data" id="uploadForm">
+          <div class="mb-3">
+            <label class="form-label fw-bold">Video Dosyası</label>
+            <input type="file" name="video" class="form-control" accept="video/*" required>
+            <small class="text-muted">MP4, AVI, MOV, MKV veya WEBM formatı kullanabilirsin.</small>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold">Şehir Adı <span class="text-muted">(opsiyonel)</span></label>
+            <input type="text" name="city" class="form-control" placeholder="Örn: Ankara">
+            <small class="text-muted">
+              Boş bırakırsan video genel analiz olarak işlenir ve sıralamaya eklenmez.
+            </small>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-bold">Zaman Dilimi</label>
+            <select name="time_period" class="form-select">
+              <option value="unknown">Genel / Belirtilmedi</option>
+              <option value="morning">Sabah</option>
+              <option value="afternoon">Öğleden Sonra</option>
+              <option value="evening">Akşam</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-success w-100 py-3" id="analyzeBtn">
+            Analizi Başlat
+          </button>
+        </form>
+
+        <div id="loadingBox" class="soft-alert mt-4 text-center p-4 d-none">
+          <div class="spinner-border text-info mb-3" role="status"></div>
+          <br>
+          <strong>Analiz devam ediyor...</strong><br>
+          Video karelere ayrılıyor, yüzler tespit ediliyor ve duygu skorları hesaplanıyor.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById("uploadForm");
+  const button = document.getElementById("analyzeBtn");
+  const loadingBox = document.getElementById("loadingBox");
+
+  form.addEventListener("submit", function () {
+    button.disabled = true;
+    button.innerHTML = `
+      <span class="spinner-border spinner-border-sm me-2"></span>
+      Video analiz ediliyor...
+    `;
+    loadingBox.classList.remove("d-none");
+  });
+</script>
+
+{% endblock %}
