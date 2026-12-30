@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Şehir Duygu Analizi ve Mutluluk Sıralaması</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.plot.ly/plotly-2.30.0.min.js"></script>
+</head>
+
+<body>
+  <nav class="navbar navbar-expand-lg app-navbar">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-3" href="/">
+        <div class="brand-logo">
+  <img 
+    src="{{ url_for('static', filename='images/logo.png') }}"
+    class="brand-logo-img"
+  >
+</div>
+        <span>
+          <span class="brand-title">Şehir Duygu Analizi</span>
+          <small class="brand-subtitle d-block">GRA ile Mutluluk Sıralaması</small>
+        </span>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse justify-content-end" id="anaMenu">
+        <div class="navbar-nav nav-pill-group">
+          <a href="/" class="nav-link app-nav-link">🏠 Ana Sayfa</a>
+          <a href="/ranking" class="nav-link app-nav-link">🏆 Sıralama</a>
+          <a href="/upload" class="nav-link app-nav-link nav-highlight">🎥 Video Yükle</a>
+          <a href="/realtime" class="nav-link app-nav-link nav-blue">⚡ Canlı Analiz</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page-shell">
+    <div class="container">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

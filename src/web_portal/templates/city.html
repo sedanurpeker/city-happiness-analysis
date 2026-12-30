@@ -1,0 +1,599 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+  .emotion-card {
+    border-radius: 12px;
+    padding: 12px;
+    transition: 0.2s;
+  }
+
+  .emotion-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .emotion-happy { background:#dcfce7; border:1px solid #16a34a20; }
+  .emotion-sad { background:#fee2e2; border:1px solid #dc262620; }
+  .emotion-angry { background:#fee2e2; border:1px solid #b91c1c20; }
+  .emotion-neutral { background:#f3f4f6; border:1px solid #6b728020; }
+  .emotion-fear { background:#fef3c7; border:1px solid #d9770620; }
+  .emotion-surprise { background:#fae8ff; border:1px solid #9333ea20; }
+  .emotion-disgust { background:#ecfdf5; border:1px solid #05966920; }
+  .emotion-unknown { background:#f9fafb; border:1px solid #37415120; }
+
+  .emotion-count-happy { color:#16a34a; }
+  .emotion-count-sad { color:#dc2626; }
+  .emotion-count-angry { color:#b91c1c; }
+  .emotion-count-neutral { color:#6b7280; }
+  .emotion-count-fear { color:#d97706; }
+  .emotion-count-surprise { color:#9333ea; }
+  .emotion-count-disgust { color:#059669; }
+  .emotion-count-unknown { color:#374151; }
+
+  .page-wrap {
+    max-width: 1500px;
+    margin: 0 auto;
+  }
+
+  .panel-card {
+    background: #fff;
+    border-radius: 15px;
+    border: 1px solid #eef2f7;
+    box-shadow: 0 3px 14px rgba(15, 23, 42, 0.05);
+  }
+
+  .soft-blue {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+  }
+
+  .mini-stat {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    height: 100%;
+    border: 1px solid #edf2f7;
+  }
+
+  .chart-card {
+    background:#fff;
+    border-radius:15px;
+    border:1px solid #eef2f7;
+    box-shadow: 0 3px 14px rgba(15, 23, 42, 0.05);
+    padding:20px;
+  }
+
+  .section-title {
+    color:#5B21B6;
+    font-weight:700;
+  }
+
+  .muted-small {
+    font-size: 0.9rem;
+    color: #6b7280;
+  }
+
+  .info-grid {
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap:14px;
+  }
+
+  .info-box {
+    background:#f9fbfd;
+    border:1px solid #edf2f7;
+    border-radius:12px;
+    padding:16px;
+    text-align:center;
+  }
+
+  .info-box strong {
+    display:block;
+    margin-bottom:6px;
+    color:#334155;
+  }
+
+  .info-box span {
+    color:#0f172a;
+    font-weight:600;
+  }
+</style>
+
+{% if error %}
+  <div class="alert alert-danger text-center mt-4">
+    Şehir verisi bulunamadı: <b>{{ city_name }}</b>
+  </div>
+{% else %}
+
+<div class="page-wrap">
+
+  <div class="panel-card p-4 mt-3">
+    <h4 class="text-center mb-4 section-title">
+      {{ city.city }} — Genel Bilgiler
+    </h4>
+
+    <div class="info-grid">
+      <div class="info-box">
+        <strong>Plaka</strong>
+        <span>{{ api_info.plate_number if api_info else "-" }}</span>
+      </div>
+
+      <div class="info-box">
+        <strong>Alan</strong>
+        <span>{{ api_info.area if api_info else "-" }} km²</span>
+      </div>
+
+      <div class="info-box">
+        <strong>Nüfus</strong>
+        <span>{{ api_info.population if api_info else "-" }}</span>
+      </div>
+
+      <div class="info-box">
+        <strong>Bölge</strong>
+        <span>{{ api_info.region if api_info else "-" }}</span>
+      </div>
+
+      <div class="info-box">
+        <strong>Rakım</strong>
+        <span>{{ api_info.altitude if api_info else "-" }} m</span>
+      </div>
+
+      <div class="info-box">
+        <strong>GRA Skoru</strong>
+        <span>{{ "%.3f"|format(gra_score or 0) }}</span>
+      </div>
+    </div>
+
+    <div class="text-center mt-3">
+      <a href="/academic-report/{{ city.city }}" class="btn btn-success">
+        📄 {{ city.city }} Akademik Raporunu İndir
+      </a>
+    </div>
+  </div>
+
+  <div class="panel-card soft-blue p-4 mt-4">
+    <h5 class="mb-3" style="color:#0F766E; font-weight:700;">
+      Analiz Özeti
+    </h5>
+
+    <p class="muted-small mb-4">
+      Bu analizde video boyunca takip edilen her kişi yalnızca <strong>bir kez</strong> sayılmıştır.
+      Toplam benzersiz kişiler ayrı, duygu analizine güvenilir şekilde dahil edilen kişiler ayrı gösterilmiştir.
+      Çok küçük, geçersiz ya da düşük güvenli yüz tespitleri kalite filtresiyle elenmiştir.
+    </p>
+
+    <div class="row text-center">
+      <div class="col-md mb-3">
+        <div class="mini-stat">
+          <div style="font-size:2rem; font-weight:700; color:#0284c7;">
+            {{ total_unique_people or 0 }}
+          </div>
+          <div class="muted-small">Toplam Benzersiz Kişi</div>
+        </div>
+      </div>
+
+      <div class="col-md mb-3">
+        <div class="mini-stat">
+          <div style="font-size:2rem; font-weight:700; color:#16a34a;">
+            {{ valid_emotion_people or 0 }}
+          </div>
+          <div class="muted-small">Duygu Analizine Dahil Edilen</div>
+        </div>
+      </div>
+
+      <div class="col-md mb-3">
+        <div class="mini-stat">
+          <div style="font-size:2rem; font-weight:700; color:#ca8a04;">
+            {{ filtered_people_count or 0 }}
+          </div>
+          <div class="muted-small">Kalite Filtresiyle Elenen</div>
+        </div>
+      </div>
+
+      <div class="col-md mb-3">
+        <div class="mini-stat">
+          {% if dominant_counts %}
+            {% set top_emotion = dominant_counts | dictsort(by='value') | reverse | first %}
+
+            <div style="font-size:2rem;">
+              {% if top_emotion[0] == 'happy' %}😊
+              {% elif top_emotion[0] == 'sad' %}😢
+              {% elif top_emotion[0] == 'angry' %}😠
+              {% elif top_emotion[0] == 'fear' %}😨
+              {% elif top_emotion[0] == 'neutral' %}😐
+              {% elif top_emotion[0] == 'surprise' %}😲
+              {% elif top_emotion[0] == 'disgust' %}🤢
+              {% else %}❓{% endif %}
+            </div>
+
+            <div class="muted-small">
+              Baskın Duygu:
+              {% if top_emotion[0] == 'happy' %}Mutlu
+              {% elif top_emotion[0] == 'sad' %}Üzgün
+              {% elif top_emotion[0] == 'angry' %}Kızgın
+              {% elif top_emotion[0] == 'fear' %}Korku
+              {% elif top_emotion[0] == 'neutral' %}Nötr
+              {% elif top_emotion[0] == 'surprise' %}Şaşkın
+              {% elif top_emotion[0] == 'disgust' %}İğrenme
+              {% else %}{{ top_emotion[0] }}{% endif %}
+              ({{ top_emotion[1] }} kişi)
+            </div>
+          {% else %}
+            <div style="font-size:2rem;">—</div>
+            <div class="muted-small">Veri yok</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-md mb-3">
+        <div class="mini-stat">
+          <div style="font-size:2rem; font-weight:700; color:#db2777;">
+            {{ "%.3f"|format(gra_score or 0) }}
+          </div>
+          <div class="muted-small">GRA Skoru</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if dominant_counts %}
+  <div class="panel-card p-4 mt-4">
+    <h5 style="color:#0F4C81; font-weight:700; text-align:center;">
+      Kişi Bazlı Duygu Dağılımı
+    </h5>
+
+    <p class="text-center muted-small mb-4">
+      Her kişi için video boyunca toplanan duygu skorları zaman ağırlıklı şekilde değerlendirilmiş
+      ve her kişi için tek bir baskın duygu belirlenmiştir.
+    </p>
+
+    <div class="row justify-content-center">
+      {% set emotion_map = {
+        'happy': ('😊','Mutlu','emotion-happy','emotion-count-happy'),
+        'sad': ('😢','Üzgün','emotion-sad','emotion-count-sad'),
+        'angry': ('😠','Kızgın','emotion-angry','emotion-count-angry'),
+        'neutral': ('😐','Nötr','emotion-neutral','emotion-count-neutral'),
+        'fear': ('😨','Korku','emotion-fear','emotion-count-fear'),
+        'surprise': ('😲','Şaşkın','emotion-surprise','emotion-count-surprise'),
+        'disgust': ('🤢','İğrenme','emotion-disgust','emotion-count-disgust')
+      } %}
+
+      {% for emotion_key, count in dominant_counts.items() | sort(attribute='1', reverse=True) %}
+        {% if count > 0 %}
+          {% set info = emotion_map.get(emotion_key, ('❓', emotion_key, 'emotion-unknown', 'emotion-count-unknown')) %}
+
+          <div class="col-md-2 col-sm-4 col-6 mb-3 text-center">
+            <div class="emotion-card {{ info[2] }}">
+              <div style="font-size:2.1rem;">{{ info[0] }}</div>
+
+              <div class="{{ info[3] }}" style="font-size:1.6rem; font-weight:700;">
+                {{ count }}
+              </div>
+
+              <div style="font-size:0.85rem; color:#6b7280; font-weight:600;">
+                {{ info[1] }}
+              </div>
+
+              <div style="font-size:0.75rem; color:#9ca3af;">
+                kişi
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <div style="max-width:700px; margin:25px auto 0;">
+      <canvas id="personCountChart" style="height:260px;"></canvas>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="chart-card mt-4" style="min-height:420px;">
+    <canvas id="emotionChart"></canvas>
+  </div>
+
+  {% if timeline_data %}
+  <div class="chart-card mt-4">
+    <h5 style="color:#0F4C81; font-weight:700; text-align:center;">
+      Zaman Bazlı Mutluluk Grafiği
+    </h5>
+
+    <div style="height:360px;">
+      <canvas id="timelineChart"></canvas>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if daypart_summary %}
+  <div class="chart-card mt-4">
+    <h5 style="color:#0F4C81; font-weight:700; text-align:center;">
+      Gün Zamanına Göre Karşılaştırma
+    </h5>
+
+    <div style="height:360px;">
+      <canvas id="daypartChart"></canvas>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="panel-card p-3 mt-4 mb-5" style="max-width:900px; margin-left:auto; margin-right:auto;">
+    <h6 class="text-center" style="color:#115E59; font-weight:700;">
+      Analiz ve GRA Hakkında
+    </h6>
+
+    <p class="text-center mb-0 muted-small">
+      Bu sayfadaki sonuçlar kişi bazlı duygu özetlerinden üretilmiştir.
+      Aynı kişi video boyunca birden fazla karede görünse bile yalnızca bir kişi olarak sayılır.
+      GRA skoru, şehir duygu dağılımının mutluluk odaklı referans yapıya yakınlığına göre hesaplanır.
+    </p>
+  </div>
+
+  <script id="emotion-data" type="application/json">
+    {{ {
+      "happy": city.happy,
+      "sad": city.sad,
+      "angry": city.angry,
+      "fear": city.fear,
+      "disgust": city.disgust,
+      "surprise": city.surprise,
+      "neutral": city.neutral,
+      "total_faces": city.total_faces,
+      "unique_people": total_unique_people
+    } | tojson }}
+  </script>
+
+  <script id="dominant-counts-data" type="application/json">
+    {{ dominant_counts | tojson }}
+  </script>
+
+  <script id="timeline-data" type="application/json">
+    {{ timeline_data | tojson }}
+  </script>
+
+  <script id="daypart-data" type="application/json">
+    {{ daypart_summary | tojson }}
+  </script>
+
+  <script>
+    const emotionData = JSON.parse(document.getElementById("emotion-data").textContent || "{}");
+    const dominantCounts = JSON.parse(document.getElementById("dominant-counts-data").textContent || "{}");
+    const timelineJson = JSON.parse(document.getElementById("timeline-data").textContent || "{}");
+    const daypartJson = JSON.parse(document.getElementById("daypart-data").textContent || "[]");
+
+    const TR_LABELS = {
+      happy: "Mutlu",
+      sad: "Üzgün",
+      angry: "Kızgın",
+      fear: "Korku",
+      disgust: "İğrenme",
+      surprise: "Şaşkın",
+      neutral: "Nötr"
+    };
+
+    const EMOTION_COLORS = [
+      "#16a34a",
+      "#2563eb",
+      "#dc2626",
+      "#d97706",
+      "#9333ea",
+      "#ec4899",
+      "#6b7280"
+    ];
+
+    const emotionKeys = ["happy", "sad", "angry", "fear", "disgust", "surprise", "neutral"];
+    const emotionCanvas = document.getElementById("emotionChart");
+
+    if (emotionCanvas) {
+      new Chart(emotionCanvas.getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: emotionKeys.map(k => TR_LABELS[k]),
+          datasets: [{
+            label: "Kişi Bazlı Ortalama Duygu Skoru (%)",
+            data: emotionKeys.map(k => Number(((emotionData[k] || 0) * 100).toFixed(1))),
+            backgroundColor: EMOTION_COLORS,
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            title: {
+              display: true,
+              text: [
+                "{{ city.city }} — Ortalama Duygu Dağılımı",
+                `Toplam ${emotionData.unique_people ?? 0} kişi takip edildi`
+              ],
+              font: { size: 16, weight: "bold" },
+              color: "#0F4C81"
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: %${Number(ctx.raw).toFixed(1)}`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: "Oran (%)"
+              }
+            }
+          }
+        }
+      });
+    }
+
+    const personCountCanvas = document.getElementById("personCountChart");
+
+    if (personCountCanvas && Object.keys(dominantCounts).length > 0) {
+      const sortedEntries = Object.entries(dominantCounts).sort((a, b) => b[1] - a[1]);
+      const pLabels = sortedEntries.map(([k]) => TR_LABELS[k] || k);
+      const pData = sortedEntries.map(([, v]) => v);
+
+      new Chart(personCountCanvas.getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: pLabels,
+          datasets: [{
+            label: "Kişi sayısı",
+            data: pData,
+            backgroundColor: [
+              "#16a34a",
+              "#2563eb",
+              "#dc2626",
+              "#d97706",
+              "#9333ea",
+              "#ec4899",
+              "#6b7280"
+            ].slice(0, pLabels.length),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          plugins: {
+            legend: { display: false },
+            title: {
+              display: true,
+              text: "Her baskın duyguda kaç kişi var?"
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: { stepSize: 1 },
+              title: {
+                display: true,
+                text: "Kişi sayısı"
+              }
+            }
+          }
+        }
+      });
+    }
+
+    const timelineCanvas = document.getElementById("timelineChart");
+
+    if (timelineCanvas && Array.isArray(daypartJson) && daypartJson.length > 0) {
+      const periodNames = {
+        morning: "Sabah",
+        afternoon: "Öğleden Sonra",
+        evening: "Akşam"
+      };
+
+      const periodOrder = ["morning", "afternoon", "evening"];
+
+      const ordered = periodOrder
+        .map(p => daypartJson.find(x => x.period === p))
+        .filter(Boolean);
+
+      new Chart(timelineCanvas.getContext("2d"), {
+        type: "line",
+        data: {
+          labels: ordered.map(x => periodNames[x.period] || x.period),
+          datasets: [{
+            label: "Mutlu (%)",
+            data: ordered.map(x => Number(((x.happy || 0) * 100).toFixed(1))),
+            tension: 0.35,
+            fill: false,
+            borderWidth: 3,
+            pointRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            title: {
+              display: true,
+              text: "Sabah - Öğleden Sonra - Akşam Mutluluk Değişimi"
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: "Mutluluk (%)"
+              }
+            },
+            x: {
+              title: {
+                display: true,
+                text: "Gün Zamanı"
+              }
+            }
+          }
+        }
+      });
+    }
+
+    const daypartCanvas = document.getElementById("daypartChart");
+
+    if (daypartCanvas && daypartJson.length > 0) {
+      const periodNames = {
+        morning: "Sabah",
+        afternoon: "Öğleden Sonra",
+        evening: "Akşam"
+      };
+
+      const periodOrder = ["morning", "afternoon", "evening"];
+
+      const orderedDayparts = periodOrder
+        .map(period => daypartJson.find(x => x.period === period))
+        .filter(Boolean);
+
+      new Chart(daypartCanvas.getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: orderedDayparts.map(x => periodNames[x.period] || x.period),
+          datasets: [
+            {
+              label: "Mutlu (%)",
+              data: orderedDayparts.map(x => Number(((x.happy || 0) * 100).toFixed(1))),
+              backgroundColor: "#16a34a"
+            },
+            {
+              label: "Üzgün (%)",
+              data: orderedDayparts.map(x => Number(((x.sad || 0) * 100).toFixed(1))),
+              backgroundColor: "#2563eb"
+            },
+            {
+              label: "Nötr (%)",
+              data: orderedDayparts.map(x => Number(((x.neutral || 0) * 100).toFixed(1))),
+              backgroundColor: "#9ca3af"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            title: {
+              display: true,
+              text: "Gün Zamanına Göre Duygu Karşılaştırması"
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: "Oran (%)"
+              }
+            }
+          }
+        }
+      });
+    }
+  </script>
+
+</div>
+{% endif %}
+{% endblock %}

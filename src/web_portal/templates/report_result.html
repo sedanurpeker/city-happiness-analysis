@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="page-hero">
+  <h2 class="hero-title">Akademik Doğruluk Raporu</h2>
+</section>
+
+<div class="glass-card p-5 text-center" style="max-width: 900px; margin: 0 auto;">
+
+  {% if success %}
+    <div class="display-5 mb-3">✅</div>
+    <h4 class="fw-bold text-success mb-3">{{ message }}</h4>
+
+    <a href="{{ report_url }}" class="btn btn-success mt-3">
+      📥 Raporu İndir
+    </a>
+
+  {% else %}
+    <div class="display-5 mb-3">❌</div>
+    <h4 class="fw-bold text-danger mb-3">{{ message }}</h4>
+
+    <pre class="bg-light p-3 rounded text-start mt-3">{{ stderr }}</pre>
+
+  {% endif %}
+
+  <a href="/" class="btn btn-outline-secondary mt-4">
+    Ana Sayfaya Dön
+  </a>
+
+</div>
+
+{% endblock %}
